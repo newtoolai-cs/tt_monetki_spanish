@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="es-419">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TikTok — Mira y Gana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --or: #FF6B35; --li: #C8FF00; --cr: #00B140; --ink: #1A0A00;
+  --co: #FFB5A0; --mu: #8C6B5A; --s1: #FFF5EC; --s2: #FFE8D6; --s3: #FFDDC9;
+  --tt-red: #FE2C55; --tt-cyan: #25F4EE;
+  --f-disp: 'Bebas Neue', sans-serif; --f-body: 'DM Sans', sans-serif;
+}
+body { font-family: var(--f-body); background: #00B140; color: var(--ink); min-height: 100vh; min-height: 100dvh; -webkit-font-smoothing: antialiased; }
+.app { max-width: 430px; margin: 0 auto; background: transparent; min-height: 100vh; min-height: 100dvh; position: relative; padding-bottom: 140px; }
+
+/* TOPBAR */
+.topbar { padding: 10px 14px 8px; display: flex; justify-content: space-between; align-items: center; background: rgba(0,177,64,0.92); backdrop-filter: blur(0); position: sticky; top: 0; z-index: 80; border-bottom: 1.5px solid rgba(0,0,0,0.08); }
+.tt-logo { display: flex; align-items: center; gap: 8px; }
+.tt-logo-icon { width: 32px; height: 32px; flex-shrink: 0; }
+.tt-logo-text { font-family: var(--f-disp); font-size: 22px; letter-spacing: 1px; color: var(--ink); line-height: 1; }
+.tt-logo-text em { color: var(--tt-red); font-style: normal; }
+.tb-right { display: flex; gap: 8px; align-items: center; }
+.ib { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,0.3); border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--ink); transition: all .15s; position: relative; }
+.ib:hover { background: rgba(255,255,255,0.5); color: var(--ink); }
+.ib.dot::after { content: ""; position: absolute; top: 5px; right: 5px; width: 9px; height: 9px; background: var(--tt-red); border-radius: 50%; border: 2px solid #00B140; }
+.ib svg { width: 20px; height: 20px; }
+
+@keyframes ripple { 0% { box-shadow: 0 0 0 0 rgba(254,44,85,0.5); } 50% { box-shadow: 0 0 0 18px rgba(254,44,85,0); } 100% { box-shadow: 0 0 0 0 rgba(254,44,85,0); } }
+
+/* ---- text on green screen: white outline so readable on any bg ---- */
+.tt-logo-text,
+.sec-label h2,
+.sec-label span,
+.qring-label,
+.qring-rew,
+.vcard-title,
+.vcard-cre,
+.vcard-stats span {
+  text-shadow:
+    0 0 4px #fff,
+    1px 1px 0 #fff,
+    -1px -1px 0 #fff,
+    1px -1px 0 #fff,
+    -1px 1px 0 #fff,
+    0 2px 8px rgba(0,0,0,0.55);
+}
+/* topbar logo text — slightly stronger */
+.tt-logo-text {
+  text-shadow:
+    0 0 6px #fff,
+    2px 2px 0 #fff,
+    -2px -2px 0 #fff,
+    2px -2px 0 #fff,
+    -2px 2px 0 #fff,
+    0 2px 10px rgba(0,0,0,0.6);
+}
+/* "Watch & Stack" heading — biggest, needs most contrast */
+.sec-label h2 {
+  text-shadow:
+    0 0 8px #fff,
+    2px 2px 0 #fff,
+    -2px -2px 0 #fff,
+    2px -2px 0 #fff,
+    -2px 2px 0 #fff,
+    0 3px 12px rgba(0,0,0,0.7);
+}
+.quest-bar { padding: 10px 14px 8px; display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; border-bottom: 1.5px solid rgba(0,0,0,0.12); margin-top: 8px; }
+.quest-bar::-webkit-scrollbar { display: none; }
+.qring { display: flex; flex-direction: column; align-items: center; gap: 4px; flex-shrink: 0; cursor: default; }
+.qring-outer { width: 50px; height: 50px; border-radius: 50%; padding: 2px; background: conic-gradient(var(--or) 0deg, var(--or) calc(var(--pct)*3.6deg), var(--s2) calc(var(--pct)*3.6deg), var(--s2) 360deg); position: relative; }
+.qring-outer.done { background: conic-gradient(var(--tt-cyan) 0deg, var(--tt-red) 360deg); }
+.qring-inner { width: 100%; height: 100%; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 22px; line-height: 1; }
+.qring-label { font-size: 10px; font-weight: 600; color: var(--mu); text-align: center; max-width: 60px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.qring-rew { font-size: 10px; font-weight: 700; color: var(--or); }
+.qring.done .qring-rew { color: var(--tt-red); }
+.claim-bubble { position: absolute; inset: 0; border-radius: 50%; background: rgba(254,44,85,0.9); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .18s; cursor: pointer; font-size: 9px; font-weight: 800; color: #fff; letter-spacing: 0.3px; }
+.qring-outer.done:hover .claim-bubble { opacity: 1; }
+.claim-bubble.got { opacity: 0 !important; cursor: default; }
+
+.sec-label { padding: 12px 14px 0; display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.sec-label h2 { font-family: var(--f-disp); font-size: 22px; letter-spacing: 0.5px; color: var(--ink); }
+.sec-label span { font-size: 12px; font-weight: 600; color: var(--or); cursor: pointer; }
+
+/* VIDEO CARDS */
+.vfeed { padding: 0 10px; display: flex; flex-direction: column; gap: 8px; }
+.vcard { border-radius: 18px; background: var(--s1); border: 1.5px solid var(--s2); overflow: hidden; position: relative; transition: transform .15s, border-color .15s; }
+.vcard:hover { transform: translateY(-2px); border-color: var(--co); }
+.vcard-hero { width: 100%; height: 100px; display: flex; align-items: center; justify-content: center; font-size: 48px; position: relative; overflow: hidden; background-size: 300% 300%; }
+
+@keyframes rb1 { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+@keyframes rb2 { 0%{background-position:100% 0%} 50%{background-position:0% 100%} 100%{background-position:100% 0%} }
+@keyframes rb3 { 0%{background-position:50% 0%} 33%{background-position:100% 100%} 66%{background-position:0% 50%} 100%{background-position:50% 0%} }
+@keyframes rb4 { 0%{background-position:0% 0%} 50%{background-position:100% 100%} 100%{background-position:0% 0%} }
+@keyframes rb5 { 0%{background-position:100% 50%} 50%{background-position:0% 50%} 100%{background-position:100% 50%} }
+@keyframes rb6 { 0%{background-position:30% 0%} 40%{background-position:70% 100%} 80%{background-position:100% 30%} 100%{background-position:30% 0%} }
+@keyframes rb7 { 0%{background-position:0% 100%} 50%{background-position:100% 0%} 100%{background-position:0% 100%} }
+
+.rba { background: linear-gradient(135deg,#ff2d78,#ff7a00,#ffe100,#25f4ee,#b44fff,#ff2d78); animation: rb1 4s ease infinite; }
+.rbb { background: linear-gradient(45deg,#25f4ee,#b44fff,#fe2c55,#ffb800,#c8ff00,#25f4ee); animation: rb2 5s ease infinite; }
+.rbc { background: linear-gradient(225deg,#ffb800,#fe2c55,#25f4ee,#c8ff00,#ff6b35,#ffb800); animation: rb3 6s ease infinite; }
+.rbd { background: linear-gradient(90deg,#b44fff,#25f4ee,#ff2d78,#ffe100,#ff6b35,#b44fff); animation: rb4 3.5s ease infinite; }
+.rbe { background: linear-gradient(315deg,#c8ff00,#ff6b35,#fe2c55,#25f4ee,#b44fff,#c8ff00); animation: rb5 7s ease infinite; }
+.rbf { background: linear-gradient(160deg,#25f4ee,#ffe100,#b44fff,#ff2d78,#ff6b35,#25f4ee); animation: rb6 4.5s ease infinite; }
+.rbg { background: linear-gradient(20deg,#fe2c55,#c8ff00,#25f4ee,#ffb800,#b44fff,#fe2c55); animation: rb7 5.5s ease infinite; }
+.vcard-watermark { position: absolute; right: -14px; top: -14px; font-size: 88px; opacity: 0.13; line-height: 1; pointer-events: none; user-select: none; }
+.vcard-dur { position: absolute; bottom: 6px; left: 8px; background: rgba(26,10,0,0.6); color: #fff; font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 6px; }
+.vcard-earn-tag { position: absolute; top: 7px; right: 8px; background: var(--tt-red); color: #fff; font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 20px; display: flex; align-items: center; gap: 3px; box-shadow: 2px 2px 0 var(--tt-cyan); }
+.vcard-body { padding: 8px 12px 10px; }
+.vcard-meta { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.vcard-av { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; flex-shrink: 0; }
+.vcard-cre { font-size: 11px; font-weight: 600; color: var(--tt-red); }
+.vcard-stats { display: flex; gap: 8px; margin-left: auto; }
+.vcard-stats span { font-size: 10px; color: var(--mu); display: flex; align-items: center; gap: 2px; }
+.vcard-stats svg { width: 10px; height: 10px; }
+.vcard-title { font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.35; margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vcard-footer { display: flex; justify-content: space-between; align-items: center; }
+.watch-btn { background: var(--or); color: #fff; border: none; font-family: var(--f-body); font-size: 12px; font-weight: 700; padding: 7px 16px; border-radius: 50px; cursor: pointer; transition: all .15s; position: relative; overflow: hidden; white-space: nowrap; }
+.watch-btn::after { content: ''; position: absolute; inset: 0; border-radius: 50px; animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255,107,53,0.4); } 60% { box-shadow: 0 0 0 8px rgba(255,107,53,0); } 100% { box-shadow: 0 0 0 0 rgba(255,107,53,0); } }
+.watch-btn:hover { background: #e85a22; transform: scale(1.04); }
+.watch-btn:active { transform: scale(0.96); }
+.watch-btn.done { background: var(--s2); color: var(--mu); cursor: default; transform: none; }
+.watch-btn.done::after { animation: none; }
+
+/* ==============================
+   BOTTOM BAR: Collect All + Wallet
+   ============================== */
+.bottom-dock {
+  position: fixed;
+  bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 430px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0 10px calc(14px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(to top, #00B140 70%, transparent);
+  pointer-events: none;
+}
+
+/* COLLECT ALL BAR */
+.collect-bar {
+  pointer-events: all;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #111;
+  border-radius: 16px 16px 0 0;
+  padding: 8px 12px 10px;
+  border-bottom: 1px solid rgba(37,244,238,0.2);
+  position: relative;
+  overflow: hidden;
+}
+.collect-bar::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(37,244,238,0.07) 0%, rgba(254,44,85,0.04) 100%);
+  pointer-events: none;
+}
+.collect-pending-wrap {
+  flex: 1; min-width: 0;
+  position: relative; z-index: 1;
+}
+.collect-pending-label {
+  font-size: 8px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; color: rgba(255,255,255,0.35);
+  margin-bottom: 1px;
+}
+.collect-pending-amt {
+  font-family: var(--f-disp);
+  font-size: 18px; letter-spacing: 0.5px; line-height: 1;
+  color: var(--tt-cyan);
+  font-variant-numeric: tabular-nums;
+}
+.collect-pending-amt.zero { color: rgba(255,255,255,0.18); }
+.collect-btn {
+  pointer-events: all;
+  position: relative; z-index: 1;
+  flex-shrink: 0;
+  background: var(--tt-red);
+  border: none;
+  font-family: var(--f-body);
+  font-size: 12px; font-weight: 800;
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all .14s;
+  display: flex; align-items: center; gap: 5px;
+  box-shadow: 2px 2px 0 var(--tt-cyan);
+  white-space: nowrap;
+}
+.collect-btn:hover { transform: scale(1.04); background: #d91f47; }
+.collect-btn:active { transform: scale(0.94); box-shadow: 1px 1px 0 var(--tt-cyan); }
+.collect-btn.empty { background: rgba(255,255,255,0.07); box-shadow: none; color: rgba(255,255,255,0.2); cursor: default; }
+.collect-btn.empty:hover, .collect-btn.empty:active { transform: none; }
+.collect-btn-coin { font-size: 15px; }
+@keyframes collectPulse { 0% { box-shadow: 0 0 0 0 rgba(254,44,85,0.6), 2px 2px 0 var(--tt-cyan); } 60% { box-shadow: 0 0 0 14px rgba(254,44,85,0), 2px 2px 0 var(--tt-cyan); } 100% { box-shadow: 0 0 0 0 rgba(254,44,85,0), 2px 2px 0 var(--tt-cyan); } }
+.collect-btn.pop { animation: collectPulse 0.55s ease; }
+
+/* WALLET PILL — full TikTok black */
+.wallet-pill {
+  pointer-events: all;
+  display: flex; align-items: center;
+  background: #000;
+  border-radius: 0 0 18px 18px;
+  padding: 8px 8px 10px 10px;
+  justify-content: space-between;
+  gap: 4px;
+}
+.wp-left { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+/* TikTok logo circle */
+.wp-coin {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: #000;
+  border: 2px solid rgba(37,244,238,0.5);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: transform .13s;
+  flex-shrink: 0; user-select: none; position: relative;
+  box-shadow: 1px 1px 0 var(--tt-cyan), -1px -1px 0 var(--tt-red);
+}
+.wp-coin:hover { transform: scale(1.1) rotate(-5deg); }
+.wp-coin:active { transform: scale(0.9); }
+.wp-coin::before { display: none; }
+.wp-coin svg { width: 20px; height: 20px; display: block; }
+
+.wp-label { font-size: 8px; font-weight: 700; color: rgba(255,255,255,0.35); letter-spacing: 1.2px; text-transform: uppercase; line-height: 1; margin-bottom: 1px; }
+.wp-amount { font-family: var(--f-disp); font-size: 20px; color: var(--tt-cyan); letter-spacing: 0.5px; line-height: 1; font-variant-numeric: tabular-nums; }
+.wp-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.wp-stat { background: rgba(255,255,255,0.07); border-radius: 16px; padding: 4px 7px; text-align: center; }
+.wp-stat-n { font-size: 11px; font-weight: 700; color: var(--tt-cyan); line-height: 1; }
+.wp-stat-l { font-size: 8px; color: rgba(255,255,255,0.3); font-weight: 600; letter-spacing: 0.3px; margin-top: 1px; }
+.hist-open-btn { background: rgba(255,255,255,0.08); border: none; color: rgba(255,255,255,0.5); width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all .15s; flex-shrink: 0; }
+.hist-open-btn:hover { background: rgba(255,255,255,0.15); color: #fff; }
+.hist-open-btn svg { width: 15px; height: 15px; }
+
+/* WITHDRAW BUTTON — TikTok red + cyan shadow */
+.withdraw-btn {
+  background: var(--tt-red);
+  border: none;
+  font-family: var(--f-body);
+  font-size: 11px; font-weight: 800;
+  color: #fff;
+  padding: 8px 11px;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all .14s;
+  display: flex; align-items: center; gap: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 2px 2px 0 var(--tt-cyan);
+}
+.withdraw-btn:hover { transform: scale(1.05); background: #d91f47; box-shadow: 3px 3px 0 var(--tt-cyan); }
+.withdraw-btn:active { transform: scale(0.95); box-shadow: 1px 1px 0 var(--tt-cyan); }
+.withdraw-btn svg { width: 12px; height: 12px; }
+
+/* DRAWER (history) */
+.drawer-overlay { position: fixed; inset: 0; background: rgba(26,10,0,0.4); z-index: 300; opacity: 0; pointer-events: none; transition: opacity .25s; }
+.drawer-overlay.open { opacity: 1; pointer-events: all; }
+.drawer { position: fixed; top: 0; right: -100%; width: min(340px, 92vw); height: 100%; background: #FFFBF0; z-index: 400; transition: right .3s cubic-bezier(.4,0,.2,1); display: flex; flex-direction: column; border-left: 2px solid var(--s2); }
+.drawer.open { right: 0; }
+.drawer-head { padding: 20px 18px 16px; border-bottom: 1.5px solid var(--s2); display: flex; justify-content: space-between; align-items: center; }
+.drawer-head h3 { font-family: var(--f-disp); font-size: 26px; color: var(--ink); letter-spacing: 0.5px; }
+.drawer-close { width: 36px; height: 36px; border-radius: 50%; background: var(--s2); border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--ink); transition: all .15s; }
+.drawer-close:hover { background: var(--s3); }
+.drawer-close svg { width: 18px; height: 18px; }
+.drawer-sub { padding: 10px 18px; font-size: 12px; color: var(--mu); font-weight: 500; border-bottom: 1.5px solid var(--s2); display: flex; justify-content: space-between; align-items: center; }
+.drawer-clr { font-size: 11px; font-weight: 700; color: var(--tt-red); cursor: pointer; }
+.drawer-list { flex: 1; overflow-y: auto; padding: 8px 0; }
+.drawer-list::-webkit-scrollbar { width: 3px; }
+.drawer-list::-webkit-scrollbar-thumb { background: var(--s3); border-radius: 2px; }
+.drow { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--s1); animation: fadeIn .2s ease; }
+@keyframes fadeIn { from { opacity:0; transform:translateX(10px); } to { opacity:1; transform:translateX(0); } }
+.drow-ico { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+.drow-info { flex: 1; min-width: 0; }
+.drow-title { font-size: 13px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.drow-meta { font-size: 11px; color: var(--mu); margin-top: 2px; }
+.drow-rew { font-family: var(--f-disp); font-size: 20px; color: var(--tt-red); flex-shrink: 0; }
+.drawer-empty { padding: 40px 18px; text-align: center; color: var(--mu); font-size: 14px; line-height: 1.6; }
+.drawer-empty strong { display: block; font-size: 36px; margin-bottom: 8px; }
+
+/* ==============================
+   WITHDRAW MODAL (slides up)
+   ============================== */
+.modal-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(26,10,0,0.5);
+  z-index: 500;
+  opacity: 0; pointer-events: none;
+  transition: opacity .28s;
+}
+.modal-backdrop.open { opacity: 1; pointer-events: all; }
+
+.modal-sheet {
+  position: fixed;
+  bottom: -100%;
+  left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 430px;
+  background: #FFFBF0;
+  border-radius: 24px 24px 0 0;
+  z-index: 600;
+  transition: bottom .35s cubic-bezier(.4,0,.2,1);
+  padding: 0 0 calc(24px + env(safe-area-inset-bottom, 0px));
+  max-height: 85vh;
+  overflow-y: auto;
+}
+.modal-sheet.open { bottom: 0; }
+.modal-sheet::-webkit-scrollbar { display: none; }
+
+.modal-handle {
+  width: 40px; height: 4px;
+  background: var(--s3);
+  border-radius: 2px;
+  margin: 12px auto 0;
+}
+.modal-head {
+  padding: 18px 20px 0;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.modal-head h3 { font-family: var(--f-disp); font-size: 28px; letter-spacing: 0.5px; color: var(--ink); }
+.modal-close { width: 34px; height: 34px; border-radius: 50%; background: var(--s2); border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--ink); }
+.modal-close svg { width: 16px; height: 16px; }
+
+/* balance display in modal */
+.modal-balance-row {
+  margin: 16px 20px 0;
+  background: var(--ink);
+  border-radius: 18px;
+  padding: 16px 18px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: relative; overflow: hidden;
+}
+.modal-balance-row::before { content: ''; position: absolute; top: -20px; right: -20px; width: 100px; height: 100px; background: radial-gradient(circle, rgba(37,244,238,0.2) 0%, transparent 70%); pointer-events: none; }
+.mbal-label { font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,251,240,0.4); margin-bottom: 4px; }
+.mbal-amt { font-family: var(--f-disp); font-size: 30px; color: var(--cr); letter-spacing: 0.5px; line-height: 1; font-variant-numeric: tabular-nums; }
+.mbal-usd { font-size: 12px; font-weight: 600; color: rgba(255,251,240,0.4); margin-top: 4px; }
+.mbal-coin-icon { font-size: 44px; opacity: 0.9; }
+
+/* claim coins button in modal */
+.claim-coins-btn {
+  display: block; width: calc(100% - 40px); margin: 28px 20px 8px;
+  background: var(--tt-red); color: #fff;
+  border: none; font-family: var(--f-disp); font-size: 28px; letter-spacing: 1px;
+  padding: 20px; border-radius: 22px; cursor: pointer;
+  transition: all .14s; text-align: center;
+  box-shadow: 4px 4px 0 var(--tt-cyan);
+  position: relative; overflow: hidden;
+}
+.claim-coins-btn:hover { background: #d91f47; transform: translateY(-2px); box-shadow: 5px 5px 0 var(--tt-cyan); }
+.claim-coins-btn:active { transform: scale(0.96) translateY(1px); box-shadow: 1px 1px 0 var(--tt-cyan); }
+.claim-coins-btn .ccb-sub { font-family: var(--f-body); font-size: 13px; font-weight: 600; opacity: 0.75; display: block; margin-top: 2px; }
+
+/* confetti piece */
+.confetti-piece {
+  position: fixed; pointer-events: none; z-index: 9999;
+  width: 10px; height: 10px; border-radius: 2px;
+  animation: confettiFall var(--dur) ease-in forwards;
+}
+@keyframes confettiFall {
+  0%   { transform: translate(0,0) rotate(0deg) scale(1); opacity: 1; }
+  80%  { opacity: 1; }
+  100% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.4); opacity: 0; }
+}
+
+.modal-success { display: none; flex-direction: column; align-items: center; padding: 24px 20px 16px; text-align: center; }
+.modal-success.show { display: flex; }
+.success-icon { font-size: 52px; animation: popIn .4s cubic-bezier(.4,0,.2,1); }
+@keyframes popIn { 0% { transform: scale(0.5); opacity: 0; } 80% { transform: scale(1.15); } 100% { transform: scale(1); opacity: 1; } }
+.success-title { font-family: var(--f-disp); font-size: 28px; color: var(--ink); margin-top: 10px; letter-spacing: 0.5px; }
+.success-sub { font-size: 13px; color: var(--mu); margin-top: 5px; line-height: 1.5; }
+.success-amt { font-family: var(--f-disp); font-size: 36px; color: var(--tt-red); margin-top: 12px; }
+.success-close { margin-top: 18px; background: var(--ink); color: #fff; border: none; font-family: var(--f-body); font-size: 14px; font-weight: 700; padding: 12px 32px; border-radius: 50px; cursor: pointer; }
+
+/* TOAST */
+.toast { position: fixed; top: 80px; left: 50%; transform: translateX(-50%) translateY(-12px); background: var(--ink); color: var(--cr); font-size: 13px; font-weight: 700; padding: 10px 20px; border-radius: 30px; display: flex; align-items: center; gap: 8px; opacity: 0; pointer-events: none; transition: all .22s; z-index: 999; white-space: nowrap; max-width: 90vw; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* FLY */
+.fly { position: fixed; pointer-events: none; font-size: 16px; font-weight: 900; color: var(--tt-red); z-index: 9999; animation: flyup .9s cubic-bezier(.2,.8,.4,1) forwards; }
+@keyframes flyup { 0% { opacity:1; transform:translateY(0) scale(1) rotate(0deg); } 100% { opacity:0; transform:translateY(-100px) scale(1.6) rotate(20deg); } }
+
+.csm { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff6cc, #ffb800 55%, #cc7700); flex-shrink: 0; vertical-align: middle; }
+.av-a { background: #FFE8D6; color: #8C3A00; } .av-b { background: #E8F0FF; color: #1A3A8C; } .av-c { background: #E8FFE8; color: #1A6B1A; }
+.av-d { background: #FFE8F5; color: #8C1A5A; } .av-e { background: #F0E8FF; color: #5A1A8C; } .av-f { background: #FFF0E8; color: #8C5A1A; }
+.av-g { background: #E8FFFC; color: #1A6B5A; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="tt-logo">
+      <svg class="tt-logo-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M22.5 4.5c0 3.6 2.8 6.5 6.3 6.7v4.4c-2.2 0-4.2-.7-5.8-1.9v8.7c0 4.3-3.5 7.8-7.8 7.8s-7.8-3.5-7.8-7.8 3.5-7.8 7.8-7.8c.3 0 .6 0 .9.1v4.6c-.3-.1-.6-.1-.9-.1-1.8 0-3.3 1.5-3.3 3.3s1.5 3.3 3.3 3.3 3.3-1.5 3.3-3.3V4.5h4z" fill="#25F4EE" transform="translate(1.5,1.5)"/>
+        <path d="M22.5 4.5c0 3.6 2.8 6.5 6.3 6.7v4.4c-2.2 0-4.2-.7-5.8-1.9v8.7c0 4.3-3.5 7.8-7.8 7.8s-7.8-3.5-7.8-7.8 3.5-7.8 7.8-7.8c.3 0 .6 0 .9.1v4.6c-.3-.1-.6-.1-.9-.1-1.8 0-3.3 1.5-3.3 3.3s1.5 3.3 3.3 3.3 3.3-1.5 3.3-3.3V4.5h4z" fill="#FE2C55" transform="translate(-1,-1)"/>
+        <path d="M22.5 4.5c0 3.6 2.8 6.5 6.3 6.7v4.4c-2.2 0-4.2-.7-5.8-1.9v8.7c0 4.3-3.5 7.8-7.8 7.8s-7.8-3.5-7.8-7.8 3.5-7.8 7.8-7.8c.3 0 .6 0 .9.1v4.6c-.3-.1-.6-.1-.9-.1-1.8 0-3.3 1.5-3.3 3.3s1.5 3.3 3.3 3.3 3.3-1.5 3.3-3.3V4.5h4z" fill="#1A0A00"/>
+      </svg>
+      <div class="tt-logo-text">Tik<em>Tok</em></div>
+    </div>
+    <div class="tb-right">
+      <button class="ib dot" aria-label="Notificaciones">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </button>
+      <button class="ib" aria-label="Buscar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- QUEST RINGS -->
+  <div class="quest-bar" id="questBar"></div>
+
+  <!-- VIDEO FEED -->
+  <div class="sec-label"><h2>Mira y Gana</h2><span>7 videos</span></div>
+  <div class="vfeed" id="vfeed"></div>
+
+</div>
+
+<!-- BOTTOM DOCK: Collect All + Wallet Pill -->
+<div class="bottom-dock">
+  <div class="collect-bar">
+    <div class="collect-pending-wrap">
+      <div class="collect-pending-label">Listo para cobrar</div>
+      <div class="collect-pending-amt zero" id="collectAmt">0 monedas</div>
+    </div>
+    <button class="collect-btn empty" id="collectAllBtn">
+      <span class="collect-btn-coin">🪙</span>
+      Cobrar todo
+    </button>
+  </div>
+  <div class="wallet-pill">
+    <div class="wp-left">
+      <div class="wp-coin" id="wpCoin" title="TikTok Wallet">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M22.5 4.5c0 3.6 2.8 6.5 6.3 6.7v4.4c-2.2 0-4.2-.7-5.8-1.9v8.7c0 4.3-3.5 7.8-7.8 7.8s-7.8-3.5-7.8-7.8 3.5-7.8 7.8-7.8c.3 0 .6 0 .9.1v4.6c-.3-.1-.6-.1-.9-.1-1.8 0-3.3 1.5-3.3 3.3s1.5 3.3 3.3 3.3 3.3-1.5 3.3-3.3V4.5h4z" fill="#25F4EE" transform="translate(1,1)"/>
+          <path d="M22.5 4.5c0 3.6 2.8 6.5 6.3 6.7v4.4c-2.2 0-4.2-.7-5.8-1.9v8.7c0 4.3-3.5 7.8-7.8 7.8s-7.8-3.5-7.8-7.8 3.5-7.8 7.8-7.8c.3 0 .6 0 .9.1v4.6c-.3-.1-.6-.1-.9-.1-1.8 0-3.3 1.5-3.3 3.3s1.5 3.3 3.3 3.3 3.3-1.5 3.3-3.3V4.5h4z" fill="#FE2C55" transform="translate(-1,-1)"/>
+          <path d="M22.5 4.5c0 3.6 2.8 6.5 6.3 6.7v4.4c-2.2 0-4.2-.7-5.8-1.9v8.7c0 4.3-3.5 7.8-7.8 7.8s-7.8-3.5-7.8-7.8 3.5-7.8 7.8-7.8c.3 0 .6 0 .9.1v4.6c-.3-.1-.6-.1-.9-.1-1.8 0-3.3 1.5-3.3 3.3s1.5 3.3 3.3 3.3 3.3-1.5 3.3-3.3V4.5h4z" fill="#ffffff"/>
+        </svg>
+      </div>
+      <div>
+        <div class="wp-label">Mis monedas</div>
+        <div class="wp-amount" id="wpAmt">+12,000</div>
+      </div>
+    </div>
+    <div class="wp-right">
+      <div class="wp-stat"><div class="wp-stat-n" id="wpToday">+0</div><div class="wp-stat-l">Hoy</div></div>
+      <div class="wp-stat"><div class="wp-stat-n" id="wpWatched">0</div><div class="wp-stat-l">Vistos</div></div>
+      <button class="withdraw-btn" id="withdrawBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+        Retirar
+      </button>
+      <button class="hist-open-btn" id="histOpenBtn" aria-label="Historial">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.53"/></svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY DRAWER -->
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <h3>Historial</h3>
+    <button class="drawer-close" id="drawerClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+  </div>
+  <div class="drawer-sub"><span id="histCount">0 ganancias</span><span class="drawer-clr" id="drawerClr">Borrar</span></div>
+  <div class="drawer-list" id="drawerList"><div class="drawer-empty"><strong>🪙</strong>Mirá videos y completá misiones — tus ganancias aparecen acá.</div></div>
+</div>
+
+<!-- WITHDRAW MODAL -->
+<div class="modal-backdrop" id="modalBackdrop"></div>
+<div class="modal-sheet" id="modalSheet">
+  <div class="modal-handle"></div>
+  <div id="modalBody">
+    <div class="modal-head">
+      <h3>Retirar</h3>
+      <button class="modal-close" id="modalClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+
+    <div class="modal-balance-row">
+      <div>
+        <div class="mbal-label">Saldo disponible</div>
+        <div class="mbal-amt" id="mbalAmt">+12,000</div>
+        <div class="mbal-usd" id="mbalUsd" style="filter:blur(5px);user-select:none">≈ $12.47 USD</div>
+      </div>
+      <div class="mbal-coin-icon">🪙</div>
+    </div>
+
+    <button class="claim-coins-btn" id="claimCoinsBtn">
+      🎉 Reclamar Monedas
+      <span class="ccb-sub" id="claimCoinsSubtxt">Reclamá todas las 12,000 monedas</span>
+    </button>
+  </div>
+
+  <!-- Success screen -->
+  <div class="modal-success" id="modalSuccess">
+    <div class="success-icon">🎉</div>
+    <div class="success-title">¡Retiro enviado!</div>
+    <div class="success-sub" id="successSub">Tus monedas están en camino.</div>
+    <div class="success-amt" id="successAmt"></div>
+    <button class="success-close" id="successClose">Listo</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">🪙 <span id="ttext">+20 coins!</span></div>
+
+<script>
+const RATE = 1000; // coins per $1
+
+const quests = [
+  { id:1, ico:'👁', name:'50 videos',       cur:34, max:50,  rew:200, claimed:false },
+  { id:2, ico:'❤️', name:'Dar 20 likes',    cur:14, max:20,  rew:100, claimed:false },
+  { id:3, ico:'⏱', name:'60 min en la app', cur:42, max:60,  rew:300, claimed:false },
+  { id:4, ico:'💬', name:'10 comentarios',  cur:3,  max:10,  rew:120, claimed:false },
+  { id:5, ico:'🔥', name:'7 días seguidos', cur:5,  max:7,   rew:500, claimed:false },
+];
+const videos = [
+  { ico:'🪩', rb:'rba', cre:'@reinadelbaile', avI:'RB', avC:'av-d', ttl:'El nuevo baile viral que tenés que probar este finde', views:'2.1M', lks:'340K', dur:'0:42', rew:15 },
+  { ico:'🫕', rb:'rbb', cre:'@chef.ivan',     avI:'CI', avC:'av-c', ttl:'Desayuno en 5 minutos que va a cambiar tus mañanas',   views:'890K', lks:'125K', dur:'1:15', rew:20 },
+  { ico:'😂', rb:'rbc', cre:'@clubcomedy',    avI:'CC', avC:'av-a', ttl:'Cuando tu perro escucha el timbre a las 6 de la mañana', views:'3.4M', lks:'512K', dur:'0:28', rew:12 },
+  { ico:'🕹️', rb:'rbd', cre:'@gamerpro',      avI:'GP', avC:'av-b', ttl:'La jugada increíble de la final de anoche',            views:'670K', lks:'89K',  dur:'0:55', rew:18 },
+  { ico:'✨', rb:'rbe', cre:'@beauty.hq',     avI:'BH', avC:'av-e', ttl:'Rutina glow-up con solo 3 productos que ya tenés',     views:'1.2M', lks:'210K', dur:'1:30', rew:25 },
+  { ico:'🦊', rb:'rbf', cre:'@petslife',      avI:'PL', avC:'av-f', ttl:'Mi cachorro conoce a un gatito por primera vez',       views:'4.8M', lks:'720K', dur:'0:38', rew:15 },
+  { ico:'💪', rb:'rbg', cre:'@fitlife',       avI:'FL', avC:'av-g', ttl:'Rutina de abdominales de 30 segundos — ¡intentalo!',  views:'950K', lks:'142K', dur:'0:30', rew:20 },
+];
+let bal = 12000, todayC = 0, watchC = 0, pendingC = 0;
+const watchSet = new Set();
+const hist = [];
+
+function fmt(n) { return Number(n).toLocaleString('es-419'); }
+function fmtBal(n) { return '+' + fmt(n); }
+function toUsd(coins) { return '$' + (coins / RATE).toFixed(2); }
+function nowT() { const d = new Date(); return d.getHours() + ':' + String(d.getMinutes()).padStart(2,'0'); }
+
+/* ---- updates ---- */
+function updPill() {
+  document.getElementById('wpAmt').textContent     = fmtBal(bal);
+  document.getElementById('wpToday').textContent   = '+' + todayC;
+  document.getElementById('wpWatched').textContent = watchC;
+  document.getElementById('histCount').textContent = hist.length + (hist.length === 1 ? ' ganancia' : ' ganancias');
+  document.getElementById('mbalAmt').textContent   = fmtBal(bal);
+}
+
+function updCollect() {
+  const el  = document.getElementById('collectAmt');
+  const btn = document.getElementById('collectAllBtn');
+  if (pendingC > 0) {
+    el.textContent = fmt(pendingC) + ' monedas';
+    el.classList.remove('zero');
+    btn.classList.remove('empty');
+  } else {
+    el.textContent = '0 monedas';
+    el.classList.add('zero');
+    btn.classList.add('empty');
+  }
+}
+
+function addToPending(n) {
+  pendingC += n;
+  updCollect();
+  const btn = document.getElementById('collectAllBtn');
+  btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop');
+}
+
+function addCoins(n) {
+  bal += n; todayC += n; updPill();
+  const c = document.getElementById('wpCoin');
+  c.style.transform = 'scale(1.3) rotate(-12deg)';
+  setTimeout(() => { c.style.transform = ''; }, 350);
+}
+
+function collectAll() {
+  if (pendingC === 0) return;
+  const n = pendingC;
+  addCoins(n);
+  hist.push({ ico:'🪙', bg:'#FFE0D5', cre:'Cobrado', ttl:'Monedas cobradas a tu billetera', rew: n, t: nowT() });
+  toast('🎉 +' + fmt(n) + ' monedas añadidas!');
+  const r = document.getElementById('collectAllBtn').getBoundingClientRect();
+  for (let i = 0; i < Math.min(6, Math.ceil(n / 4)); i++)
+    setTimeout(() => fly(r.left + r.width/2 + (Math.random()-0.5)*50, r.top, ''), i * 70);
+  fly(r.left + r.width/2, r.top, n);
+  pendingC = 0;
+  updCollect();
+}
+
+function toast(txt) {
+  const t = document.getElementById('toast');
+  document.getElementById('ttext').textContent = txt;
+  t.classList.add('show');
+  clearTimeout(t._tm);
+  t._tm = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function fly(x, y, n) {
+  const el = document.createElement('div');
+  el.className = 'fly';
+  el.textContent = n ? '+' + n + ' 🪙' : '🪙';
+  el.style.left = x + 'px'; el.style.top = y + 'px';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1000);
+}
+
+/* ---- history drawer ---- */
+function renderDrawer() {
+  const list = document.getElementById('drawerList');
+  updPill();
+  if (!hist.length) { list.innerHTML = '<div class="drawer-empty"><strong>🪙</strong>Mirá videos y completá misiones — tus ganancias aparecen acá.</div>'; return; }
+  list.innerHTML = '';
+  [...hist].reverse().forEach(h => {
+    const d = document.createElement('div'); d.className = 'drow';
+    d.innerHTML = `<div class="drow-ico" style="background:${h.bg}">${h.ico}</div><div class="drow-info"><div class="drow-title">${h.ttl}</div><div class="drow-meta">${h.cre} · ${h.t}</div></div><div class="drow-rew">+${h.rew}</div>`;
+    list.appendChild(d);
+  });
+}
+function openDrawer()  { renderDrawer(); document.getElementById('drawer').classList.add('open'); document.getElementById('drawerOverlay').classList.add('open'); document.body.style.overflow = 'hidden'; }
+function closeDrawer() { document.getElementById('drawer').classList.remove('open'); document.getElementById('drawerOverlay').classList.remove('open'); document.body.style.overflow = ''; }
+
+/* ---- withdraw modal ---- */
+function openWithdraw() {
+  document.getElementById('modalSuccess').classList.remove('show');
+  document.getElementById('modalBody').style.display = '';
+  document.getElementById('mbalAmt').textContent = fmtBal(bal);
+  document.getElementById('claimCoinsSubtxt').textContent = 'Reclamá todas las ' + fmt(bal) + ' monedas';
+  document.getElementById('modalBackdrop').classList.add('open');
+  document.getElementById('modalSheet').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeWithdraw() {
+  document.getElementById('modalBackdrop').classList.remove('open');
+  document.getElementById('modalSheet').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function launchConfetti(originX, originY) {
+  const colors = ['#FE2C55','#25F4EE','#FF6B35','#C8FF00','#FFB800','#B44FFF','#ffffff'];
+  const shapes = ['circle','square','rect'];
+  const count = 80;
+  for (let i = 0; i < count; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const shape = shapes[Math.floor(Math.random() * shapes.length)];
+      const tx = (Math.random() - 0.5) * 340;
+      const ty = -(Math.random() * 500 + 100);
+      const rot = (Math.random() - 0.5) * 720;
+      const dur = (Math.random() * 0.8 + 0.7) + 's';
+      const size = Math.random() * 10 + 6;
+      el.style.cssText = `
+        left:${originX}px; top:${originY}px;
+        background:${color};
+        width:${shape==='rect'?size*2:size}px;
+        height:${shape==='circle'?size:size*0.6}px;
+        border-radius:${shape==='circle'?'50%':shape==='square'?'2px':'1px'};
+        --tx:${tx}px; --ty:${ty}px; --rot:${rot}deg; --dur:${dur};
+      `;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), parseFloat(dur) * 1000 + 100);
+    }, i * 12);
+  }
+}
+
+function renderQuests() {
+  const bar = document.getElementById('questBar');
+  bar.innerHTML = '';
+  quests.forEach(q => {
+    const pct = Math.min(100, Math.round(q.cur / q.max * 100));
+    const isDone = q.cur >= q.max;
+    const wrap = document.createElement('div'); wrap.className = 'qring';
+    wrap.innerHTML = `
+      <div class="qring-outer${isDone ? ' done' : ''}" style="--pct:${pct}">
+        <div class="qring-inner">${q.ico}</div>
+        ${isDone ? `<div class="claim-bubble${q.claimed ? ' got' : ''}" data-id="${q.id}">${q.claimed ? '✓' : 'COBRAR'}</div>` : ''}
+      </div>
+      <div class="qring-label">${q.name}</div>
+      <div class="qring-rew">+${q.rew}</div>`;
+    bar.appendChild(wrap);
+  });
+  bar.querySelectorAll('.claim-bubble:not(.got)').forEach(el => {
+    el.addEventListener('click', () => {
+      const q = quests.find(x => x.id == el.dataset.id);
+      if (!q || q.claimed) return;
+      q.claimed = true;
+      const r = el.getBoundingClientRect();
+      addToPending(q.rew);
+      fly(r.left + 20, r.top, q.rew);
+      toast('+' + q.rew + ' agregadas — ¡cobrá todo!');
+      hist.push({ ico: q.ico, bg: '#FFF5EC', cre: 'Misión completada', ttl: q.name, rew: q.rew, t: nowT() });
+      renderQuests();
+    });
+  });
+}
+
+function renderVideos() {
+  const feed = document.getElementById('vfeed');
+  feed.innerHTML = '';
+  videos.forEach((v, i) => {
+    const watched = watchSet.has(i);
+    const d = document.createElement('div'); d.className = 'vcard';
+    d.innerHTML = `
+      <div class="vcard-hero ${v.rb}">
+        <span style="position:relative;z-index:1;font-size:56px">${v.ico}</span>
+        <div class="vcard-watermark">🪙</div>
+        <div class="vcard-dur">${v.dur}</div>
+        <div class="vcard-earn-tag"><span class="csm"></span>+${v.rew}</div>
+      </div>
+      <div class="vcard-body">
+        <div class="vcard-meta">
+          <div class="vcard-av ${v.avC}">${v.avI}</div>
+          <div class="vcard-cre">${v.cre}</div>
+          <div class="vcard-stats">
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>${v.views}</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="#FE2C55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78L12 21.23l7.78-7.78a5.5 5.5 0 000-7.78z"/></svg>${v.lks}</span>
+          </div>
+        </div>
+        <div class="vcard-title">${v.ttl}</div>
+        <div class="vcard-footer">
+          <div style="font-size:12px;color:var(--mu);font-weight:500">${watched ? '✓ En tu lista' : 'Ganá monedas mirando'}</div>
+          <button class="watch-btn${watched ? ' done' : ''}" data-i="${i}">${watched ? 'Visto ✓' : 'Ver'}</button>
+        </div>
+      </div>`;
+    feed.appendChild(d);
+  });
+  feed.querySelectorAll('.watch-btn:not(.done)').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const i = +btn.dataset.i; if (watchSet.has(i)) return;
+      watchSet.add(i); watchC++;
+      const v = videos[i];
+      addToPending(v.rew);
+      const r = btn.getBoundingClientRect();
+      fly(r.left + r.width/2, r.top, v.rew);
+      toast('+' + v.rew + ' pendientes — ¡cobrá todo!');
+      hist.push({ ico: v.ico, bg: '#FFE8D6', cre: v.cre, ttl: v.ttl, rew: v.rew, t: nowT() });
+      const q1 = quests.find(q => q.id === 1);
+      if (q1 && q1.cur < q1.max) q1.cur++;
+      renderQuests(); renderVideos();
+    });
+  });
+}
+
+/* ---- wiring ---- */
+document.getElementById('collectAllBtn').addEventListener('click', collectAll);
+document.getElementById('histOpenBtn').addEventListener('click', openDrawer);
+document.getElementById('drawerOverlay').addEventListener('click', closeDrawer);
+document.getElementById('drawerClose').addEventListener('click', closeDrawer);
+document.getElementById('drawerClr').addEventListener('click', () => { hist.length = 0; renderDrawer(); });
+document.getElementById('wpCoin').addEventListener('click', e => {
+  fly(e.clientX - 20, e.clientY - 40, '');
+  toast('Saldo: ' + fmt(bal) + ' monedas');
+});
+document.getElementById('withdrawBtn').addEventListener('click', openWithdraw);
+document.getElementById('modalClose').addEventListener('click', closeWithdraw);
+document.getElementById('modalBackdrop').addEventListener('click', closeWithdraw);
+
+document.getElementById('claimCoinsBtn').addEventListener('click', function(e) {
+  if (bal <= 0) { toast('¡No hay monedas para reclamar!'); return; }
+  const claimed = bal;
+  const r = this.getBoundingClientRect();
+  const cx = r.left + r.width / 2;
+  const cy = r.top + r.height / 2;
+  launchConfetti(cx, cy);
+  hist.push({ ico:'🎉', bg:'#FFE0D5', cre:'Reclamado', ttl:'¡Todas las monedas reclamadas! ' + fmt(claimed) + ' monedas', rew: claimed, t: nowT() });
+  document.getElementById('modalBody').style.display = 'none';
+  document.getElementById('successAmt').textContent = '+' + fmt(claimed) + ' monedas';
+  document.getElementById('successSub').textContent = '¡' + fmt(claimed) + ' monedas reclamadas con éxito!';
+  document.getElementById('modalSuccess').classList.add('show');
+  bal = 0; updPill();
+  toast('🎉 +' + fmt(claimed) + ' monedas reclamadas!');
+});
+
+document.getElementById('successClose').addEventListener('click', closeWithdraw);
+
+/* ---- init ---- */
+renderQuests();
+renderVideos();
+updPill();
+updCollect();
+</script>
+</body>
+</html>
